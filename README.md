@@ -1,91 +1,112 @@
-DevOps Practice Project – Dist Directory
+🚀 Brain Tasks App – CI/CD Deployment using AWS EKS
+📌 Project Overview
 
-This repository contains the production-ready build files (dist folder) for DevOps practice and deployment exercises.
+This project demonstrates the deployment of a React application using a complete CI/CD pipeline with Docker, Kubernetes, and AWS services.
 
-It is intentionally structured to help learners focus on CI/CD pipelines, hosting, containerization, and infrastructure setup rather than application development.
+The application is containerized and deployed to Amazon EKS, with automated build and deployment using CodeBuild and CodePipeline, and monitoring via Amazon CloudWatch.
 
-📁 What This Repository Contains
+🏗️ Architecture
+GitHub → CodePipeline → CodeBuild → Docker → ECR/DockerHub → EKS → CloudWatch
+🛠️ Technologies Used
+React.js
+Docker
+Kubernetes
+AWS EKS
+AWS CodeBuild
+AWS CodePipeline
+Amazon CloudWatch
+📂 Application Repository
+git clone https://github.com/Vennilavanguvi/Brain-Tasks-App.git
+cd Brain-Tasks-App
+🐳 Docker Setup
+Dockerfile
+FROM node:18
+WORKDIR /app
+COPY package*.json ./
+RUN npm install
+COPY . .
+EXPOSE 3000
+CMD ["npm", "start"]
+Build Docker Image
+docker build -t brain-app .
+Run Docker Container
+docker run -d -p 3000:3000 brain-app
+📦 Push Image to DockerHub
+docker login
+docker tag brain-app <your-username>/brain-app
+docker push <your-username>/brain-app
+☸️ Kubernetes Deployment
+deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: brain-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: brain-app
+  template:
+    metadata:
+      labels:
+        app: brain-app
+    spec:
+      containers:
+      - name: brain-app
+        image: <your-docker-image>
+        ports:
+        - containerPort: 3000
+service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: brain-service
+spec:
+  type: LoadBalancer
+  selector:
+    app: brain-app
+  ports:
+    - port: 80
+      targetPort: 3000
+Deploy to EKS
+kubectl apply -f deployment.yaml
+kubectl apply -f service.yaml
+kubectl get pods
+kubectl get svc
+⚙️ AWS EKS Setup
+eksctl create cluster --name brain-cluster --region ap-south-1
+aws eks update-kubeconfig --region ap-south-1 --name brain-cluster
+kubectl get nodes
+🔄 CI/CD Pipeline
+AWS CodeBuild
+buildspec.yml
+version: 0.2
 
-dist/ – Compiled and production-ready static files
+phases:
+  pre_build:
+    commands:
+      - docker login -u $DOCKER_USER -p $DOCKER_PASS
+  build:
+    commands:
+      - docker build -t brain-app .
+      - docker tag brain-app $DOCKER_USER/brain-app
+  post_build:
+    commands:
+      - docker push $DOCKER_USER/brain-app
+      - kubectl apply -f deployment.yaml
+      - kubectl apply -f service.yaml
+AWS CodePipeline
 
-HTML
+Pipeline Stages:
 
-CSS
+Source → GitHub
+Build → CodeBuild
+Deploy → EKS
+📊 Monitoring & Logging
 
-JavaScript
+Monitoring is implemented using Amazon CloudWatch
 
-Assets (images, fonts, etc.)
-
-These files are ready to deploy to:
-
-Web servers (Nginx / Apache)
-
-Cloud platforms (AWS S3, Azure Blob, GCP Storage)
-
-Containerized environments (Docker + Nginx)
-
-Kubernetes clusters
-
-CI/CD pipeline demonstrations
-
-🎯 Purpose of This Repository
-
-This repository is designed for:
-
-DevOps beginners
-
-CI/CD practice
-
-Deployment pipeline testing
-
-Docker & Kubernetes deployment exercises
-
-Web server configuration practice
-
-Reverse proxy and load balancer setup
-
-The goal is to simulate real-world deployment scenarios using already built application files.
-
-❓ Why is there NO package.json?
-
-You may notice that this repository does not include:
-
-package.json
-
-node_modules
-
-Source code (src/)
-
-Build tools configuration
-
-✅ Reason:
-
-This repository only contains the final production build output (dist), not the development source code.
-
-In a typical project:
-
-Developers write source code.
-
-The project is built using tools like:
-
-Node.js
-
-Webpack
-
-Vite
-
-React (or other frameworks)
-
-A dist/ folder is generated.
-
-Only the production build is deployed to servers.
-
-This repository represents step 4 only.
-
-Since this is already the compiled output:
-
-No dependencies are required
-
-No build process is required
-
-No package.json is needed
+Logs:
+CodeBuild Logs → /aws/codebuild/...
+EKS Logs → /aws/containerinsights/...
+Application Logs → via Fluent Bit
