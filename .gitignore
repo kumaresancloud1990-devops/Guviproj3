@@ -1,0 +1,38 @@
+# dependencies
+node_modules/
+
+# production build
+build/
+dist/
+
+# logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# environment files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Docker
+docker-compose.override.yml
+
+# IDE files
+.vscode/
+.idea/
+
+# AWS / Kubernetes local configs
+.kube/
+.aws/
+
+# misc
+coverage/

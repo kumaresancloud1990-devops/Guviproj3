@@ -1,0 +1,19 @@
+version: 0.2
+
+phases:
+  pre_build:
+    commands:
+      - echo Login to ECR
+      - aws ecr get-login-password --region ap-south-1 | docker login --username AWS --password-stdin 547320736637.dkr.ecr.ap-south-1.amazonaws.com
+
+  build:
+    commands:
+      - docker build -t brain-app .
+      - docker tag brain-app:latest 547320736637.dkr.ecr.ap-south-1.amazonaws.com/brain-app:latest
+
+  post_build:
+    commands:
+      - docker push 547320736637.dkr.ecr.ap-south-1.amazonaws.com/brain-app:latest
+      - aws eks update-kubeconfig --region ap-south-1 --name brain-cluster
+      - kubectl apply -f deployment.yaml
+      - kubectl apply -f service.yaml
